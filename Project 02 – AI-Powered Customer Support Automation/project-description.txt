@@ -1,0 +1,46 @@
+PROJECT TITLE: AI Customer Support Automation
+
+PROJECT OVERVIEW
+
+The AI Customer Support Automation is a workflow automation project designed to help businesses manage customer inquiries more efficiently using artificial intelligence.
+
+The project uses n8n to connect Google Gemini, Gmail, and Google Sheets into one automated process. It starts when a customer submits a support inquiry through an online form. The system then analyzes the message, identifies the type and priority of the concern, and generates a suggested response using AI.
+
+One of the main features of this project is its human approval system. Before a response is sent to the customer, a reviewer receives an email containing the customer's concern and the AI-generated suggested reply. The reviewer can choose to approve or reject the response.
+
+If approved, the workflow automatically sends the reply to the customer's email address. If rejected, the response is not sent. Both outcomes are recorded in Google Sheets, allowing support requests and review decisions to be monitored.
+
+PROJECT PURPOSE
+
+The purpose of this project is to demonstrate how AI and automation can reduce repetitive customer support tasks while maintaining human control over important customer communications.
+
+TOOLS USED
+
+- n8n – Workflow automation platform
+- Google Gemini – AI-powered classification and response generation
+- Google Sheets – Knowledge base and support request logging
+- Gmail – Approval notifications and automated customer replies
+
+KEY FEATURES
+
+1. Automated Customer Inquiry Collection
+2. AI-Powered Support Classification
+3. Automatic Priority Identification
+4. AI-Generated Customer Support Replies
+5. Google Sheets Knowledge Base Integration
+6. Gmail Human Approval System
+7. Conditional Approval and Rejection Handling
+8. Automated Customer Email Responses
+9. Support Request and Decision Logging
+
+PROJECT OUTCOME
+
+The completed workflow successfully demonstrated an automated customer support process from inquiry submission to final response handling.
+
+It can classify customer concerns, generate suggested replies, retrieve sample knowledge base information, request human approval, send approved responses, and record both approved and rejected requests.
+
+Through this project, I gained practical experience in workflow automation, AI integration, data handling, email automation, conditional logic, and human-in-the-loop systems.
+
+PROJECT STATUS: COMPLETED
+
+This project was developed as part of my practical training and portfolio preparation for an AI Automation Specialist career.

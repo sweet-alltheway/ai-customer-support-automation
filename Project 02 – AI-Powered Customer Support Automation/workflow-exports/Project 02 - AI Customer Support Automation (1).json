@@ -1,0 +1,1004 @@
+{
+  "name": "Project 02 - AI Customer Support Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Customer Support Request Form",
+        "formDescription": "Please complete this form so our support team can understand your concern and assist you.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full Name",
+              "fieldName": "name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email Address",
+              "fieldType": "email",
+              "fieldName": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Subject",
+              "fieldName": "subject",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Describe Your Concern",
+              "fieldType": "textarea",
+              "fieldName": "message",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        -256
+      ],
+      "id": "bab5b863-2360-49ca-b0b4-ce170fd8c957",
+      "name": "On form submission",
+      "webhookId": "7aae6731-3351-4b53-8141-9cbc8b6a73b7"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cbf25eb8-c7a2-48d6-8cec-2b0d2fa5fe12",
+              "name": "name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "9e183ec6-2606-401e-a3ad-5241d5961009",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "47963132-f50c-4f6c-a525-5edd91d9bf60",
+              "name": "subject",
+              "value": "={{ $json.subject }}",
+              "type": "string"
+            },
+            {
+              "id": "ea3ddb54-50d3-4e79-84e0-5cea7fe4e3b9",
+              "name": "message",
+              "value": "={{$json.message}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        -256
+      ],
+      "id": "e08750b1-c7a6-4a98-8f61-d228b0e8152d",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI customer support classification assistant.\n\nAnalyze the following customer support request.\n\nCustomer Name: {{ $json.name }}\nCustomer Email: {{ $json.email }}\nSubject: {{ $json.subject }}\nCustomer Message: {{ $json.message }}\n\nYour tasks:\n\n1. Identify the main category of the concern.\n2. Determine its priority.\n3. Explain briefly why you assigned that category and priority.\n\nAllowed categories:\n- Account Issue\n- Payment Issue\n- Technical Issue\n- General Inquiry\n\nAllowed priorities:\n- High\n- Medium\n- Low\n\nPriority guidelines:\n- High: Urgent issues involving account access, payment problems that prevent service use, security concerns, or major service interruptions.\n- Medium: Problems that need support but have a reasonable workaround.\n- Low: General questions, information requests, and non-urgent concerns.\n\nReturn valid JSON only. Do not include Markdown formatting or additional text.\n\nUse this exact JSON structure:\n\n{\n  \"category\": \"Account Issue\",\n  \"priority\": \"High\",\n  \"reason\": \"The customer cannot access their purchased account.\"\n}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        448,
+        -256
+      ],
+      "id": "7e637271-3de6-4cc5-b30e-ef640720e1a0",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        528,
+        -16
+      ],
+      "id": "f152b747-0e3c-4647-a7e5-95912bfb98fa",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "KNsL6H8QZjdM79XX",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "70262f21-b889-46e1-9fc7-b15a479d9144",
+              "name": "name",
+              "value": "={{$('Edit Fields').first().json.name}}",
+              "type": "string"
+            },
+            {
+              "id": "85e45392-6a72-4198-a406-4fe19e924d12",
+              "name": "email",
+              "value": "={{$('Edit Fields').first().json.email}}",
+              "type": "string"
+            },
+            {
+              "id": "c40abe49-7174-49be-bf1d-3e6742396eb8",
+              "name": "subject",
+              "value": "={{$('Edit Fields').first().json.subject}}",
+              "type": "string"
+            },
+            {
+              "id": "1f29b0d8-1cfa-4adb-88f6-d20c857042f1",
+              "name": "message",
+              "value": "={{$('Edit Fields').first().json.message}}",
+              "type": "string"
+            },
+            {
+              "id": "da573d27-a982-4f49-b251-d0b8614ffeed",
+              "name": "category",
+              "value": "={{ JSON.parse($json.text).category }}",
+              "type": "string"
+            },
+            {
+              "id": "bf9febac-86d6-4caf-a499-8fc8c43e15ff",
+              "name": "priority",
+              "value": "={{ JSON.parse($json.text).priority }}",
+              "type": "string"
+            },
+            {
+              "id": "21fc4d3c-2ba8-4764-bb7c-3625643078d9",
+              "name": "reason",
+              "value": "={{ JSON.parse($json.text).reason }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        -256
+      ],
+      "id": "0b258405-b848-4f9f-8fce-781160c565a6",
+      "name": "Parse AI Classification"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a professional and friendly customer support representative.\n\nWrite a helpful, polite, and personalized response to the customer.\n\nCUSTOMER INFORMATION:\n\nName: {{ $json.name }}\nEmail: {{ $json.email }}\nSubject: {{ $json.subject }}\nCustomer Concern: {{ $json.message }}\n\nAI CLASSIFICATION:\n\nCategory: {{ $json.category }}\nPriority: {{ $json.priority }}\nReason: {{ $json.reason }}\n\nINSTRUCTIONS:\n\n1. Address the customer by their first name.\n2. Acknowledge their concern.\n3. Show understanding and empathy.\n4. Provide a helpful next step based only on the information provided.\n5. Do not invent company policies, refunds, guarantees, or actions that have not been confirmed.\n6. Do not claim that an issue has already been fixed.\n7. Keep the reply professional, natural, and easy to understand.\n8. End with \"Customer Support Team\".\n\nReturn only the suggested customer reply. Do not include analysis or explanations.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        3168,
+        -352
+      ],
+      "id": "0e955252-1158-4d58-a680-c98f968d2f3b",
+      "name": "AI Support Reply Generator"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        3168,
+        -208
+      ],
+      "id": "09014dc0-49f4-4397-a34a-09e7cf0e2513",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "KNsL6H8QZjdM79XX",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1RXuAlbUJRsyQwd_J-baxyviQQDuGbT0CKwSHaAzjjpA",
+          "mode": "list",
+          "cachedResultName": "Project 02 - Customer Support Knowledge Base",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RXuAlbUJRsyQwd_J-baxyviQQDuGbT0CKwSHaAzjjpA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RXuAlbUJRsyQwd_J-baxyviQQDuGbT0CKwSHaAzjjpA/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1024,
+        -256
+      ],
+      "id": "4aeb1ace-4a29-4975-83e6-b7d209ee6e73",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "kWQgzdikfy8tPwXe",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3d238a9e-90d8-4080-8fc6-ab698ecae351",
+              "name": "name",
+              "value": "={{ $('Parse AI Classification').first().json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "5e89544a-0d63-40e9-b5fa-24dcd2731cc0",
+              "name": "email",
+              "value": "={{ $('Parse AI Classification').first().json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "b66dc95e-0b3c-466c-a7b1-cdc4e999fde6",
+              "name": "subject",
+              "value": "={{ $('Parse AI Classification').first().json.subject }}",
+              "type": "string"
+            },
+            {
+              "id": "25feae0b-bf5c-4ece-9617-78eb6885b0c8",
+              "name": "message",
+              "value": "={{ $('Parse AI Classification').first().json.message }}",
+              "type": "string"
+            },
+            {
+              "id": "ef409441-3489-4bd2-b962-dee1e9da2f17",
+              "name": "category",
+              "value": "={{ $('Parse AI Classification').first().json.category }}",
+              "type": "string"
+            },
+            {
+              "id": "e2d2ba62-2be4-4caa-9619-c70662056095",
+              "name": "priority",
+              "value": "={{ $('Parse AI Classification').first().json.priority }}",
+              "type": "string"
+            },
+            {
+              "id": "7baabadb-8748-4b45-864c-0401dc7d08a9",
+              "name": "reason",
+              "value": "={{ $('Parse AI Classification').first().json.reason }}",
+              "type": "string"
+            },
+            {
+              "id": "2f4c1609-5068-4741-bf56-ef8cee103874",
+              "name": "knowledge_base",
+              "value": "={{ JSON.stringify($json.knowledge_base) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1472,
+        -256
+      ],
+      "id": "ff113ed0-f83c-4d86-a0c3-daf19498932a",
+      "name": "Prepare Knowledge Base Context"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a professional customer support representative.\n\nYour task is to generate a helpful and accurate response using the verified business knowledge base.\n\nCUSTOMER INFORMATION:\n\nName: {{ $json.name }}\nEmail: {{ $json.email }}\nSubject: {{ $json.subject }}\nCustomer Concern: {{ $json.message }}\n\nAI CLASSIFICATION:\n\nCategory: {{ $json.category }}\nPriority: {{ $json.priority }}\n\nVERIFIED BUSINESS KNOWLEDGE BASE:\n\n{{ $json.knowledge_base }}\n\nINSTRUCTIONS:\n\n1. Address the customer by their first name.\n2. Acknowledge their concern politely.\n3. Read the knowledge base and identify information relevant to the customer's question.\n4. Use only information supported by the knowledge base.\n5. Do not invent refund policies, prices, delivery schedules, guarantees, or business procedures.\n6. If the knowledge base does not contain the answer, politely explain that the support team needs to review the concern.\n7. Do not claim that an issue has already been resolved.\n8. Keep the response natural, professional, and easy to understand.\n9. End with \"Customer Support Team\".\n\nReturn only the suggested customer response.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1696,
+        -256
+      ],
+      "id": "f9c91a9b-6158-41cd-b5e8-72923f4da5ad",
+      "name": "AI Knowledge-Based Reply Generator"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1776,
+        -16
+      ],
+      "id": "582db376-3159-44f6-a2b1-a7429c9a23da",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "KNsL6H8QZjdM79XX",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "knowledge_base",
+        "options": {
+          "includeBinaries": false
+        }
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        -256
+      ],
+      "id": "9979960b-2f44-4040-a81e-5377526bd80c",
+      "name": "Combine Knowledge Base Records"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8338360f-c655-4416-bcd1-bef1d21c73a1",
+              "name": "name",
+              "value": "={{ $('Parse AI Classification').first().json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "a36c8327-25cf-43cc-ad2c-ad47a7b71851",
+              "name": "email",
+              "value": "={{ $('Parse AI Classification').first().json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "18727a93-d339-44f5-8eb1-00985a5c4cea",
+              "name": "subject",
+              "value": "={{ $('Parse AI Classification').first().json.subject }}",
+              "type": "string"
+            },
+            {
+              "id": "166dd255-f21d-4bc2-b4e8-f6bd22e9dd8f",
+              "name": "message",
+              "value": "={{ $('Parse AI Classification').first().json.message }}",
+              "type": "string"
+            },
+            {
+              "id": "f896fc77-5992-45d9-bc04-6d19606f88a9",
+              "name": "category",
+              "value": "={{ $('Parse AI Classification').first().json.category }}",
+              "type": "string"
+            },
+            {
+              "id": "ab6af5a3-1ab0-4228-9c1d-993d38dc4514",
+              "name": "priority",
+              "value": "={{ $('Parse AI Classification').first().json.priority }}",
+              "type": "string"
+            },
+            {
+              "id": "c4e6d823-c1f7-467d-b4b6-2eca2ebb1d03",
+              "name": "suggest_reply",
+              "value": "={{ $('AI Knowledge-Based Reply Generator').first().json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2048,
+        -256
+      ],
+      "id": "bc2d37ff-a733-4c38-aeae-54b781a5c170",
+      "name": "Prepare Approval Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "604a65b2-a060-42f6-85fe-ed7261f6d32c",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "Approve",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2496,
+        -256
+      ],
+      "id": "c8fb270f-e201-4e86-bd82-4321a601e219",
+      "name": "Check Approval Decision"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "rakk3129@gmail.com",
+        "subject": "\tCustomer Support Reply – Pending Approval",
+        "message": "={{\n'CUSTOMER SUPPORT – REPLY APPROVAL REQUEST\\n\\n' +\n'Customer: ' + $json.name + '\\n' +\n'Email: ' + $json.email + '\\n' +\n'Subject: ' + $json.subject + '\\n' +\n'Priority: ' + $json.priority + '\\n' +\n'Category: ' + $json.category + '\\n\\n' +\n'CUSTOMER CONCERN:\\n' + $json.message + '\\n\\n' +\n'AI-GENERATED SUGGESTED REPLY:\\n\\n' +\n$json.suggest_reply + '\\n\\n' +\n'Please review the suggested reply and choose Approve or Reject.'\n}}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Approve Reply",
+            "disapproveLabel": "Reject Reply"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2272,
+        -256
+      ],
+      "id": "d0199f32-d395-44e0-8765-f4eb1e08bb9b",
+      "name": "Send and Wait for Approval",
+      "webhookId": "d8faccf0-b161-4608-9fed-9449e4025fcd",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "hm5RpiFE4aAshCZK",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Parse AI Classification').first().json.email }}",
+        "subject": "Re: Customer support request",
+        "emailType": "text",
+        "message": "={{ $('AI Knowledge-Based Reply Generator').first().json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2944,
+        -352
+      ],
+      "id": "c6610523-cf2d-42bc-bc9d-6079fef2abdf",
+      "name": "Send a message",
+      "webhookId": "1c060f40-dccb-4889-90b7-3ec6fa5ae5d8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "hm5RpiFE4aAshCZK",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1feWD9wLfsbKkCuIZbC3DPrDfTzmUQsryytmql2RGqo0",
+          "mode": "list",
+          "cachedResultName": "Project 02 - Support Request Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1feWD9wLfsbKkCuIZbC3DPrDfTzmUQsryytmql2RGqo0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1feWD9wLfsbKkCuIZbC3DPrDfTzmUQsryytmql2RGqo0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "=\t{{ $now.toISO() }}",
+            "Customer Name": "={{ $('Parse AI Classification').first().json.name }}",
+            "Customer Email": "={{ $('Parse AI Classification').first().json.email }}",
+            "Subject": "={{ $('Parse AI Classification').first().json.subject }}",
+            "Customer Reply": "={{ $('Parse AI Classification').first().json.message }}",
+            "Category": "={{ $('Parse AI Classification').first().json.category }}",
+            "Priority ": "={{ $('Parse AI Classification').first().json.priority }}",
+            "AI Suggested Reply": "={{ $('AI Knowledge-Based Reply Generator').first().json.text }}",
+            "Approval Status": "Approved",
+            "Responded At": "={{ $json.data.respondedAt }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Email",
+              "displayName": "Customer Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Reply",
+              "displayName": "Customer Reply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority ",
+              "displayName": "Priority ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI Suggested Reply",
+              "displayName": "AI Suggested Reply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Approval Status",
+              "displayName": "Approval Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Responded At",
+              "displayName": "Responded At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2720,
+        -352
+      ],
+      "id": "cd469ec6-0920-4ac8-8042-4288bc58edb3",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "kWQgzdikfy8tPwXe",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1feWD9wLfsbKkCuIZbC3DPrDfTzmUQsryytmql2RGqo0",
+          "mode": "list",
+          "cachedResultName": "Project 02 - Support Request Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1feWD9wLfsbKkCuIZbC3DPrDfTzmUQsryytmql2RGqo0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Support Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1feWD9wLfsbKkCuIZbC3DPrDfTzmUQsryytmql2RGqo0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer Name": "={{ $('Parse AI Classification').first().json.name }}",
+            "Date": "={{ $now.toISO()}}",
+            "Customer Email": "={{ $('Parse AI Classification').first().json.email }}",
+            "Subject": "={{ $('Parse AI Classification').first().json.subject }}",
+            "Customer Reply": "={{ $('Parse AI Classification').first().json.message }}",
+            "Category": "={{ $('Parse AI Classification').first().json.category }}",
+            "Priority ": "={{ $('Parse AI Classification').first().json.priority }}",
+            "AI Suggested Reply": "={{ $('AI Knowledge-Based Reply Generator').first().json.text }}",
+            "Approval Status": "Rejected",
+            "Responded At": "={{ $json.data.respondedAt }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Email",
+              "displayName": "Customer Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Reply",
+              "displayName": "Customer Reply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority ",
+              "displayName": "Priority ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI Suggested Reply",
+              "displayName": "AI Suggested Reply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Approval Status",
+              "displayName": "Approval Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Responded At",
+              "displayName": "Responded At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2720,
+        -160
+      ],
+      "id": "08a3322a-9d68-46d9-9654-9c27c61c6d8a",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "kWQgzdikfy8tPwXe",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Classification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Classification": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Support Reply Generator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Combine Knowledge Base Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Knowledge Base Context": {
+      "main": [
+        [
+          {
+            "node": "AI Knowledge-Based Reply Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Knowledge-Based Reply Generator": {
+      "main": [
+        [
+          {
+            "node": "Prepare Approval Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Knowledge-Based Reply Generator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Knowledge Base Records": {
+      "main": [
+        [
+          {
+            "node": "Prepare Knowledge Base Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Approval Request": {
+      "main": [
+        [
+          {
+            "node": "Send and Wait for Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Approval Decision": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send and Wait for Approval": {
+      "main": [
+        [
+          {
+            "node": "Check Approval Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "AI Support Reply Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "a76bb77c-82bf-4802-96d9-630c23aec130",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "00cd6554a77588b23b610151948152a2ef32f07f2c794bff9dc6eb7412e6deea"
+  },
+  "nodeGroups": [],
+  "id": "ktHkIbvO2qIR5kca",
+  "tags": []
+}
